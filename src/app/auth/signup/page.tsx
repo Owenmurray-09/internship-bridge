@@ -109,16 +109,14 @@ export default function SignUpPage() {
           fullName: data.fullName,
         })
 
-        // Every user belongs to a school
-        {
-          await supabase
-            .from('school_memberships')
-            .insert({
-              user_id: authData.user.id,
-              school_id: schoolId,
-              is_primary: true,
-            })
-        }
+        // Every user belongs to a school. A database trigger also links new users to Lincoln,
+        // so skip quietly if that membership already exists.
+        await supabase
+          .from('school_memberships')
+          .upsert(
+            { user_id: authData.user.id, school_id: schoolId, is_primary: true },
+            { onConflict: 'user_id,school_id', ignoreDuplicates: true },
+          )
 
         setMessage(t('confirmationMessage'))
       }

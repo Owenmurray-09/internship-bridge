@@ -17,6 +17,33 @@ interface SchoolProviderProps {
   children: ReactNode
 }
 
+// Bridge currently serves Lincoln only: anyone without a school (or signed out) sees Lincoln branding.
+export const DEFAULT_SCHOOL_SLUG = 'lincoln-school'
+
+// The last school shown, cached so branding appears instantly instead of after the network round-trip.
+const SCHOOL_CACHE_KEY = 'bridge-school-cache'
+const NO_SCHOOL = 'none'
+
+const readCachedSchool = (): School | null | undefined => {
+  if (typeof window === 'undefined') return undefined
+  try {
+    const raw = localStorage.getItem(SCHOOL_CACHE_KEY)
+    if (!raw) return undefined
+    return raw === NO_SCHOOL ? null : (JSON.parse(raw) as School)
+  } catch {
+    return undefined
+  }
+}
+
+const writeCachedSchool = (school: School | null) => {
+  if (typeof window === 'undefined') return
+  try {
+    localStorage.setItem(SCHOOL_CACHE_KEY, school ? JSON.stringify(school) : NO_SCHOOL)
+  } catch {
+    // Storage full or blocked: branding still loads from the network
+  }
+}
+
 const getStoredSchoolId = (): string | null => {
   if (typeof window === 'undefined') return null
   return localStorage.getItem('preferred-school-id')
@@ -44,6 +71,7 @@ export function SchoolProvider({ children }: SchoolProviderProps) {
   const setCurrentSchool = (school: School | null) => {
     setCurrentSchoolState(school)
     setStoredSchoolId(school?.id ?? null)
+    writeCachedSchool(school)
 
     const supabase = createClientSupabase()
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -60,13 +88,29 @@ export function SchoolProvider({ children }: SchoolProviderProps) {
   useEffect(() => {
     const supabase = createClientSupabase()
 
+    const fetchDefaultSchool = async (): Promise<School | null> => {
+      const { data } = await supabase
+        .from('schools')
+        .select('*')
+        .eq('slug', DEFAULT_SCHOOL_SLUG)
+        .eq('active', true)
+        .maybeSingle()
+      return (data as School | null) ?? null
+    }
+
+    const showSchool = (school: School | null) => {
+      setCurrentSchoolState(school)
+      writeCachedSchool(school)
+    }
+
     const loadSchools = async () => {
       setIsLoading(true)
       const { data: { user } } = await supabase.auth.getUser()
 
       if (!user) {
+        const fallback = await fetchDefaultSchool()
         setSchools([])
-        setCurrentSchoolState(null)
+        showSchool(fallback)
         setIsLoading(false)
         return
       }
@@ -83,7 +127,7 @@ export function SchoolProvider({ children }: SchoolProviderProps) {
 
       const { data: userData } = await supabase
         .from('users')
-        .select('preferred_school_id')
+        .select('preferred_school_id, role')
         .eq('id', user.id)
         .single()
 
@@ -92,11 +136,22 @@ export function SchoolProvider({ children }: SchoolProviderProps) {
       const primaryMembership = memberships?.find((m: Record<string, unknown>) => m.is_primary)
 
       const targetId = dbPreferredId || storedId || (primaryMembership as Record<string, unknown>)?.school_id
-      const targetSchool = userSchools.find(s => s.id === targetId) ?? null
+      let targetSchool = userSchools.find(s => s.id === targetId) ?? null
 
-      setCurrentSchoolState(targetSchool)
+      // No school of their own: fall back to Lincoln. Global admins who chose "All Schools" keep the neutral look.
+      if (!targetSchool && userData?.role !== 'global_admin') {
+        targetSchool = userSchools[0] ?? (await fetchDefaultSchool())
+      }
+
+      showSchool(targetSchool)
       setIsLoading(false)
     }
+
+    // Paint the last-known branding immediately, then confirm it from the database
+    const cached = readCachedSchool()
+    // localStorage only exists in the browser, so this can't be the initial state without a hydration mismatch
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (cached !== undefined) setCurrentSchoolState(cached)
 
     loadSchools()
 
