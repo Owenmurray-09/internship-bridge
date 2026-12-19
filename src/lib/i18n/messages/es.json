@@ -258,7 +258,8 @@
     "general": "Ha ocurrido un error inesperado",
     "network": "Error de red. Por favor, verifica tu conexión.",
     "unauthorized": "No tienes autorización para realizar esta acción",
-    "notFound": "El recurso solicitado no fue encontrado"
+    "notFound": "El recurso solicitado no fue encontrado",
+    "captchaRequired": "Por favor completa la verificación \"Soy humano\"."
   },
   "school": {
     "picker": "Escuela",
@@ -370,7 +371,8 @@
         "reviewed": "Revisada",
         "accepted": "Aceptada",
         "rejected": "Rechazada",
-        "withdrawn": "Retirada"
+        "withdrawn": "Retirada",
+        "completed": "Completada"
       },
       "stats": {
         "total": "Total de Solicitudes",
@@ -407,13 +409,17 @@
         "reviewed": "Revisada",
         "accepted": "Aceptada",
         "rejected": "Rechazada",
-        "withdrawn": "Retirada"
+        "withdrawn": "Retirada",
+        "completed": "Completada"
       },
       "actions": {
         "markReviewed": "Marcar Revisada",
         "accept": "Aceptar",
         "reject": "Rechazar",
-        "moveBack": "Mover a Revisada"
+        "moveBack": "Mover a Revisada",
+        "completeInternship": "Completar Práctica",
+        "confirmComplete": "¿Marcar esta práctica como completada? Esto es definitivo y envía formularios de opinión a ti y al estudiante.",
+        "completing": "Completando..."
       },
       "performanceComments": {
         "title": "Comentarios de Desempeño",
@@ -425,7 +431,8 @@
         "edited": "editado"
       },
       "experience": "Experiencia y Logros",
-      "viewResume": "Ver currículum (PDF)"
+      "viewResume": "Ver currículum (PDF)",
+      "completedOn": "Completada el"
     }
   },
   "internships": {

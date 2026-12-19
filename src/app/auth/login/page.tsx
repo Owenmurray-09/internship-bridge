@@ -12,12 +12,14 @@ import { createClientSupabase } from '@/lib/supabase'
 import { loginSchema, type LoginInput } from '@/lib/validation'
 import { useTranslations } from '@/lib/i18n'
 import LanguageToggle from '@/components/LanguageToggle'
+import Captcha, { captchaEnabled, useCaptcha } from '@/components/Captcha'
 
 export default function LoginPage() {
   const router = useRouter()
   const { t } = useTranslations('auth.login')
   const { t: tCommon } = useTranslations('common')
   const { t: tErrors } = useTranslations('errors')
+  const { ref: captchaRef, token: captchaToken, setToken: setCaptchaToken, reset: resetCaptcha } = useCaptcha()
 
   const {
     register,
@@ -29,12 +31,18 @@ export default function LoginPage() {
   })
 
   const onSubmit = async (data: LoginInput) => {
+    if (captchaEnabled && !captchaToken) {
+      setFormError('root', { message: tErrors('captchaRequired') })
+      return
+    }
     try {
       const supabase = createClientSupabase()
       const { data: authData, error } = await supabase.auth.signInWithPassword({
         email: data.email,
         password: data.password,
+        options: { captchaToken: captchaToken ?? undefined },
       })
+      resetCaptcha()
 
       if (error) {
         setFormError('root', { message: error.message })
@@ -105,6 +113,7 @@ export default function LoginPage() {
                 <p className="text-red-500 text-sm">{errors.password.message}</p>
               )}
             </div>
+            <Captcha ref={captchaRef} onToken={setCaptchaToken} />
             <Button
               type="submit"
               className="w-full"

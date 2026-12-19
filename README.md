@@ -154,7 +154,7 @@ The application uses the following main tables with Row Level Security (RLS) ena
   - Links to: users.id
 
 - **`company_profiles`** - Company information for employers
-  - Fields: company_name, company_size, industry, website_url, logo_url, description, location, verified status, is_global
+  - Fields: company_name, company_size, industry, website_url, logo_url, description, location, is_global
   - Links to: users.id
   - `is_global`: when true, employer sees students across all schools
 
@@ -549,7 +549,10 @@ For development and testing:
 
 | Role | Email | Password |
 |------|-------|----------|
-| Employer | `employer@example.com` | `1234Test!` |
+| Employer | `owen.murray.music+employer1@googlemail.com` | `TEST_ACCOUNT_PASSWORD` in `.env.local` |
+| Employer | `owen.murray.music+employer2@googlemail.com` | `TEST_ACCOUNT_PASSWORD` in `.env.local` |
+| Student | `owen.murray.music+student1@googlemail.com` | `TEST_ACCOUNT_PASSWORD` in `.env.local` |
+| Student | `owen.murray.music+student2@googlemail.com` | `TEST_ACCOUNT_PASSWORD` in `.env.local` |
 | Student | `student@example.com` | `1234Test!` |
 
 ## Development

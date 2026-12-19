@@ -28,7 +28,23 @@ interface PerformanceCommentData extends TemplateData {
   applicationsUrl: string
 }
 
+interface InternshipCompletedData extends TemplateData {
+  audience: 'student' | 'employer'
+  internshipTitle: string
+  companyName: string
+  studentName: string
+  formUrl: string
+}
+
 const subjects: Record<string, Record<Locale, string>> = {
+  internship_completed_student: {
+    en: 'How Was Your Internship?',
+    es: '¿Cómo Fue Tu Práctica?',
+  },
+  internship_completed_employer: {
+    en: 'Internship Completed — Share Your Feedback',
+    es: 'Práctica Completada — Comparte Tu Opinión',
+  },
   application_submitted: {
     en: 'New Application Received',
     es: 'Nueva Solicitud Recibida',
@@ -220,5 +236,40 @@ export function performanceCommentHtml(data: PerformanceCommentData): string {
     <a href="${applicationsUrl}" style="display:inline-block;background-color:#2563eb;color:#ffffff;padding:12px 24px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:500;">
       View My Applications
     </a>
+  `)
+}
+
+export function internshipCompletedHtml(data: InternshipCompletedData): string {
+  const { recipientName, audience, internshipTitle, companyName, studentName, formUrl, locale } = data
+  const p = 'color:#374151;font-size:15px;line-height:1.6;margin:0 0 16px;'
+  const button = (label: string) => `
+    <a href="${formUrl}" style="display:inline-block;background-color:#2563eb;color:#ffffff;padding:12px 24px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:500;">
+      ${label}
+    </a>`
+
+  if (locale === 'es') {
+    const body = audience === 'student'
+      ? `<p style="${p}">¡Felicidades por completar tu práctica <strong>${internshipTitle}</strong> en <strong>${companyName}</strong>!</p>
+         <p style="${p}margin-bottom:24px;">Nos encantaría saber cómo fue tu experiencia. Solo toma unos minutos y nos ayuda a mejorar las prácticas para futuros estudiantes.</p>
+         ${button('Calificar Mi Experiencia')}`
+      : `<p style="${p}">Has marcado la práctica <strong>${internshipTitle}</strong> de <strong>${studentName}</strong> como completada.</p>
+         <p style="${p}margin-bottom:24px;">Por favor tómate unos minutos para calificar el desempeño del estudiante. Tus comentarios lo ayudan a crecer.</p>
+         ${button('Calificar al Estudiante')}`
+    return baseTemplate(`
+      <p style="color:#111827;font-size:16px;line-height:1.6;margin:0 0 16px;">Hola ${recipientName},</p>
+      ${body}
+    `)
+  }
+
+  const body = audience === 'student'
+    ? `<p style="${p}">Congratulations on completing your internship <strong>${internshipTitle}</strong> at <strong>${companyName}</strong>!</p>
+       <p style="${p}margin-bottom:24px;">We'd love to hear how it went. It only takes a few minutes and helps us make internships better for future students.</p>
+       ${button('Rate My Experience')}`
+    : `<p style="${p}">You've marked <strong>${studentName}</strong>'s internship <strong>${internshipTitle}</strong> as completed.</p>
+       <p style="${p}margin-bottom:24px;">Please take a few minutes to rate the student's performance. Your feedback helps them grow.</p>
+       ${button('Rate the Student')}`
+  return baseTemplate(`
+    <p style="color:#111827;font-size:16px;line-height:1.6;margin:0 0 16px;">Hi ${recipientName},</p>
+    ${body}
   `)
 }

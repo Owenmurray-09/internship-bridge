@@ -44,7 +44,6 @@ CREATE TABLE public.company_profiles (
     logo_url TEXT,
     description TEXT,
     location TEXT,
-    verified BOOLEAN DEFAULT false,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
@@ -140,7 +139,7 @@ CREATE POLICY "Employers can view student profiles" ON public.student_profiles F
 CREATE POLICY "Companies can view own profile" ON public.company_profiles FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "Companies can update own profile" ON public.company_profiles FOR UPDATE USING (auth.uid() = user_id);
 CREATE POLICY "Companies can insert own profile" ON public.company_profiles FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Anyone can view verified company profiles" ON public.company_profiles FOR SELECT USING (verified = true);
+CREATE POLICY "Signed-in users can view company profiles" ON public.company_profiles FOR SELECT USING (auth.uid() IS NOT NULL);
 
 -- RLS Policies for internships
 CREATE POLICY "Companies can manage own internships" ON public.internships FOR ALL USING (

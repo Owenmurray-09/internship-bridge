@@ -7,6 +7,7 @@ describe('signupSchema', () => {
     password: 'Password1!',
     fullName: 'Test User',
     role: 'student' as const,
+    schoolId: '550e8400-e29b-41d4-a716-446655440000',
   }
 
   it('accepts valid student signup', () => {
@@ -42,18 +43,19 @@ describe('signupSchema', () => {
     expect(result.success).toBe(true)
   })
 
-  it('accepts signup with empty schoolId (global employer)', () => {
+  it('rejects signup with empty schoolId (global employers are archived)', () => {
     const result = signupSchema.safeParse({
       ...validBase,
       role: 'employer',
       schoolId: '',
     })
-    expect(result.success).toBe(true)
+    expect(result.success).toBe(false)
   })
 
-  it('accepts signup without schoolId field', () => {
-    const result = signupSchema.safeParse(validBase)
-    expect(result.success).toBe(true)
+  it('rejects signup without schoolId field', () => {
+    const { schoolId: _omit, ...withoutSchool } = validBase
+    const result = signupSchema.safeParse(withoutSchool)
+    expect(result.success).toBe(false)
   })
 
   it('rejects invalid schoolId format', () => {

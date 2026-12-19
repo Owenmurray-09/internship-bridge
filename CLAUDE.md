@@ -10,8 +10,13 @@ Multi-tenant internship platform connecting students with employers, built with 
 - `npm run lint` — ESLint
 
 ## Test Accounts
-- **Employer**: `employer@example.com` / `1234Test!`
-- **Student**: `student@example.com` / `1234Test!`
+All on Lincoln School. Emails to the `+` addresses land in the owner's Gmail inbox.
+- **Employer**: `owen.murray.music+employer1@googlemail.com` / password in `TEST_ACCOUNT_PASSWORD` (`.env.local`) (Panadería La Esquina Dulce)
+- **Employer**: `owen.murray.music+employer2@googlemail.com` / password in `TEST_ACCOUNT_PASSWORD` (`.env.local`) (Estudio Pixel Verde)
+- **Student**: `owen.murray.music+student1@googlemail.com` / password in `TEST_ACCOUNT_PASSWORD` (`.env.local`) (Sofía Ramírez)
+- **Student**: `owen.murray.music+student2@googlemail.com` / password in `TEST_ACCOUNT_PASSWORD` (`.env.local`) (Daniel Mora)
+- **Student (legacy)**: `student@example.com` / `1234Test!`
+- Local captcha uses hCaptcha's test site key; tick "I am human" before signing in.
 
 ## Chrome DevTools MCP
 This project uses the `chrome-devtools-mcp` for browser-based testing (smoke tests, regression tests).

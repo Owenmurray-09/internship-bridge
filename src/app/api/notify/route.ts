@@ -9,6 +9,7 @@ import {
   applicationRejectedHtml,
   welcomeHtml,
   performanceCommentHtml,
+  internshipCompletedHtml,
 } from '@/lib/email-templates'
 
 let _resend: Resend | null = null
@@ -18,7 +19,13 @@ function getResend(): Resend {
   }
   return _resend
 }
-const FROM_ADDRESS = 'Bridge <noreply@owenmurraymusic.com>'
+const FROM_ADDRESS = process.env.EMAIL_FROM_ADDRESS || 'Bridge <noreply@owenmurraymusic.com>'
+
+// Google Forms for end-of-internship ratings (placeholders until the real forms exist)
+const STUDENT_FEEDBACK_FORM_URL =
+  process.env.STUDENT_FEEDBACK_FORM_URL || 'https://forms.gle/REPLACE-WITH-STUDENT-FORM'
+const EMPLOYER_FEEDBACK_FORM_URL =
+  process.env.EMPLOYER_FEEDBACK_FORM_URL || 'https://forms.gle/REPLACE-WITH-EMPLOYER-FORM'
 
 // Service role client bypasses RLS for cross-user data lookups
 function createServiceSupabase() {
@@ -275,6 +282,94 @@ export async function POST(request: NextRequest) {
             locale,
           }),
         })
+        break
+      }
+
+      case 'internship_completed': {
+        const { applicationId } = body
+
+        const { data: application } = await db
+          .from('applications')
+          .select('student_id, internship_id, completed_at')
+          .eq('id', applicationId)
+          .single()
+
+        // Only send for internships that really were marked completed
+        if (!application?.completed_at) break
+
+        const { data: internship } = await db
+          .from('internships')
+          .select('title, company_id')
+          .eq('id', application.internship_id)
+          .single()
+
+        if (!internship) break
+
+        const { data: company } = await db
+          .from('company_profiles')
+          .select('user_id, company_name')
+          .eq('id', internship.company_id)
+          .single()
+
+        // Only the employer who owns the internship can trigger these emails
+        if (!company || company.user_id !== user.id) {
+          return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        }
+
+        const { data: studentProfile } = await db
+          .from('student_profiles')
+          .select('user_id')
+          .eq('id', application.student_id)
+          .single()
+
+        if (!studentProfile) break
+
+        const [{ data: student }, { data: employer }] = await Promise.all([
+          db.from('users').select('email, full_name, preferred_locale').eq('id', studentProfile.user_id).single(),
+          db.from('users').select('email, full_name, preferred_locale').eq('id', company.user_id).single(),
+        ])
+
+        const studentName = student?.full_name || 'the student'
+        const companyName = company.company_name || 'the company'
+
+        const sends: Promise<unknown>[] = []
+        const studentRecipient = student && resolveRecipient(student.email)
+        if (student && studentRecipient) {
+          const locale = toLocale(student.preferred_locale)
+          sends.push(getResend().emails.send({
+            from: FROM_ADDRESS,
+            to: [studentRecipient],
+            subject: getSubject('internship_completed_student', locale),
+            html: internshipCompletedHtml({
+              audience: 'student',
+              recipientName: student.full_name || 'Student',
+              internshipTitle: internship.title,
+              companyName,
+              studentName,
+              formUrl: STUDENT_FEEDBACK_FORM_URL,
+              locale,
+            }),
+          }))
+        }
+        const employerRecipient = employer && resolveRecipient(employer.email)
+        if (employer && employerRecipient) {
+          const locale = toLocale(employer.preferred_locale)
+          sends.push(getResend().emails.send({
+            from: FROM_ADDRESS,
+            to: [employerRecipient],
+            subject: getSubject('internship_completed_employer', locale),
+            html: internshipCompletedHtml({
+              audience: 'employer',
+              recipientName: employer.full_name || 'Employer',
+              internshipTitle: internship.title,
+              companyName,
+              studentName,
+              formUrl: EMPLOYER_FEEDBACK_FORM_URL,
+              locale,
+            }),
+          }))
+        }
+        await Promise.all(sends)
         break
       }
 

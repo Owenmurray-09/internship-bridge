@@ -258,7 +258,8 @@
     "general": "An unexpected error occurred",
     "network": "Network error. Please check your connection.",
     "unauthorized": "You are not authorized to perform this action",
-    "notFound": "The requested resource was not found"
+    "notFound": "The requested resource was not found",
+    "captchaRequired": "Please complete the \"I am human\" check."
   },
   "school": {
     "picker": "School",
@@ -370,7 +371,8 @@
         "reviewed": "Reviewed",
         "accepted": "Accepted",
         "rejected": "Rejected",
-        "withdrawn": "Withdrawn"
+        "withdrawn": "Withdrawn",
+        "completed": "Completed"
       },
       "stats": {
         "total": "Total Applications",
@@ -407,13 +409,17 @@
         "reviewed": "Reviewed",
         "accepted": "Accepted",
         "rejected": "Rejected",
-        "withdrawn": "Withdrawn"
+        "withdrawn": "Withdrawn",
+        "completed": "Completed"
       },
       "actions": {
         "markReviewed": "Mark Reviewed",
         "accept": "Accept",
         "reject": "Reject",
-        "moveBack": "Move to Reviewed"
+        "moveBack": "Move to Reviewed",
+        "completeInternship": "Complete Internship",
+        "confirmComplete": "Mark this internship as complete? This is final and sends feedback forms to you and the student.",
+        "completing": "Completing..."
       },
       "performanceComments": {
         "title": "Performance Comments",
@@ -425,7 +431,8 @@
         "edited": "edited"
       },
       "experience": "Experience & Accomplishments",
-      "viewResume": "View resume (PDF)"
+      "viewResume": "View resume (PDF)",
+      "completedOn": "Completed on"
     }
   },
   "internships": {

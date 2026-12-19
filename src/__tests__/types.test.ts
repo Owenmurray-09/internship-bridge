@@ -65,7 +65,6 @@ describe('database types', () => {
         id: '123',
         user_id: '456',
         company_name: 'Test Corp',
-        verified: false,
         is_global: true,
         created_at: '2024-01-01T00:00:00Z',
         updated_at: '2024-01-01T00:00:00Z',

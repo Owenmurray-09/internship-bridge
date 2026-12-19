@@ -29,6 +29,7 @@ interface ApplicationRow {
   status: ApplicationStatus
   applied_at: string
   reviewed_at: string | null
+  completed_at: string | null
   notes: string | null
   internship_id: string
   student_id: string
@@ -73,13 +74,15 @@ export default function ReviewApplicationsPage() {
   const [newComment, setNewComment] = useState<Record<string, string>>({})
   const [submittingComment, setSubmittingComment] = useState<string | null>(null)
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null)
+  const [confirmingCompleteId, setConfirmingCompleteId] = useState<string | null>(null)
+  const [completingId, setCompletingId] = useState<string | null>(null)
 
   const fetchApplications = useCallback(async (cId: string) => {
     const supabase = createClientSupabase()
     const { data } = await supabase
       .from('applications')
       .select(`
-        id, cover_letter, status, applied_at, reviewed_at, notes, internship_id, student_id,
+        id, cover_letter, status, applied_at, reviewed_at, completed_at, notes, internship_id, student_id,
         internships!inner(title, company_id),
         student_profiles(email, graduation_year, bio, experience, resume_path, users(full_name))
       `)
@@ -224,6 +227,24 @@ export default function ReviewApplicationsPage() {
     }
   }
 
+  const completeInternship = async (id: string) => {
+    setCompletingId(id)
+    const supabase = createClientSupabase()
+    const { error } = await supabase
+      .from('applications')
+      .update({ completed_at: new Date().toISOString() })
+      .eq('id', id)
+      .eq('status', 'accepted')
+      .is('completed_at', null)
+
+    if (!error) {
+      sendNotification({ type: 'internship_completed', applicationId: id })
+      if (companyId) await fetchApplications(companyId)
+    }
+    setConfirmingCompleteId(null)
+    setCompletingId(null)
+  }
+
   const filtered = filter === 'all'
     ? applications
     : applications.filter((a) => a.status === filter)
@@ -289,9 +310,15 @@ export default function ReviewApplicationsPage() {
                           {t('appliedOn')} {new Date(app.applied_at).toLocaleDateString()}
                         </p>
                       </div>
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[app.status]}`}>
-                        {t(`status.${app.status}`)}
-                      </span>
+                      {app.completed_at ? (
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                          {t('status.completed')}
+                        </span>
+                      ) : (
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[app.status]}`}>
+                          {t(`status.${app.status}`)}
+                        </span>
+                      )}
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0 space-y-3">
@@ -466,7 +493,37 @@ export default function ReviewApplicationsPage() {
                           </Button>
                         </>
                       )}
-                      {(app.status === 'accepted' || app.status === 'rejected') && (
+                      {app.status === 'accepted' && !app.completed_at && (
+                        confirmingCompleteId === app.id ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm text-gray-700">{t('actions.confirmComplete')}</span>
+                            <Button
+                              size="sm"
+                              onClick={() => completeInternship(app.id)}
+                              disabled={completingId === app.id}
+                            >
+                              {completingId === app.id ? t('actions.completing') : tCommon('confirm')}
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => setConfirmingCompleteId(null)}>
+                              {tCommon('cancel')}
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            size="sm"
+                            className="bg-purple-600 hover:bg-purple-700 text-white"
+                            onClick={() => setConfirmingCompleteId(app.id)}
+                          >
+                            {t('actions.completeInternship')}
+                          </Button>
+                        )
+                      )}
+                      {app.completed_at && (
+                        <p className="text-sm text-gray-500">
+                          {t('completedOn')} {new Date(app.completed_at).toLocaleDateString()}
+                        </p>
+                      )}
+                      {(app.status === 'rejected' || (app.status === 'accepted' && !app.completed_at && confirmingCompleteId !== app.id)) && (
                         <Button
                           size="sm"
                           variant="outline"

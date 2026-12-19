@@ -4,6 +4,7 @@ type NotificationType =
   | 'application_rejected'
   | 'welcome'
   | 'performance_comment_added'
+  | 'internship_completed'
 
 interface BaseNotification {
   type: NotificationType
@@ -32,11 +33,17 @@ interface PerformanceCommentNotification extends BaseNotification {
   comment: string
 }
 
+interface InternshipCompletedNotification extends BaseNotification {
+  type: 'internship_completed'
+  applicationId: string
+}
+
 export type NotificationPayload =
   | ApplicationSubmittedNotification
   | ApplicationStatusNotification
   | WelcomeNotification
   | PerformanceCommentNotification
+  | InternshipCompletedNotification
 
 export function sendNotification(payload: NotificationPayload): void {
   fetch('/api/notify', {

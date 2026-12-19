@@ -75,7 +75,8 @@ export default function DashboardNav({ userName: userNameProp, userRole: userRol
 
   const userName = userNameProp ?? loadedUser?.name ?? ''
   const userRole = userRoleProp ?? loadedUser?.role ?? 'student'
-  const showAllSchoolsOption = userRole === 'global_admin' || userRole === 'employer'
+  // Global employers are archived (see docs/archive/global-employers.md): only global admins can pick "All Schools"
+  const showAllSchoolsOption = userRole === 'global_admin'
   const [menuOpen, setMenuOpen] = useState(false)
   const links = NAV_LINKS[userRole] || NAV_LINKS.student
   const { t } = useTranslations()

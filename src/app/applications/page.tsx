@@ -25,6 +25,7 @@ interface ApplicationRow {
   status: ApplicationStatus
   applied_at: string
   reviewed_at: string | null
+  completed_at: string | null
   cover_letter: string | null
   internship_id: string
   internships: {
@@ -65,7 +66,7 @@ export default function StudentApplicationsPage() {
     const { data } = await supabase
       .from('applications')
       .select(`
-        id, status, applied_at, reviewed_at, cover_letter, internship_id,
+        id, status, applied_at, reviewed_at, completed_at, cover_letter, internship_id,
         internships(title, location, company_profiles(company_name))
       `)
       .eq('student_id', profileId)
@@ -254,9 +255,15 @@ export default function StudentApplicationsPage() {
                           )}
                         </p>
                       </div>
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_COLORS[app.status]}`}>
-                        {t(`status.${app.status}`)}
-                      </span>
+                      {app.completed_at ? (
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap bg-purple-100 text-purple-800">
+                          {t('status.completed')}
+                        </span>
+                      ) : (
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${STATUS_COLORS[app.status]}`}>
+                          {t(`status.${app.status}`)}
+                        </span>
+                      )}
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0 space-y-3">

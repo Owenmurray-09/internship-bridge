@@ -555,6 +555,7 @@ describe('cross-schema validation consistency', () => {
         password: 'Password1!',
         fullName: 'Test User',
         role,
+        schoolId: '550e8400-e29b-41d4-a716-446655440000',
       })
       expect(result.success).toBe(true)
     }
@@ -613,6 +614,7 @@ describe('cross-schema validation consistency', () => {
         password: 'Password1!',
         fullName: name,
         role: 'student',
+        schoolId: '550e8400-e29b-41d4-a716-446655440000',
       })
       expect(result.success).toBe(true)
     }

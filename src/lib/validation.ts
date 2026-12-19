@@ -44,7 +44,7 @@ export const signupSchema = z.object({
   password: passwordSchema,
   fullName: nameSchema,
   role: signupRoleSchema,
-  schoolId: z.string().uuid('Invalid school').optional().or(z.literal('')),
+  schoolId: z.string().min(1, 'Please select your school').uuid('Invalid school'),
 })
 
 // School validation schema

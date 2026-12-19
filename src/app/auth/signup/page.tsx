@@ -15,18 +15,20 @@ import { signupSchema, type SignupInput } from '@/lib/validation'
 import type { School } from '@/types/database'
 import { useTranslations } from '@/lib/i18n'
 import LanguageToggle from '@/components/LanguageToggle'
+import Captcha, { captchaEnabled, useCaptcha } from '@/components/Captcha'
 
 export default function SignUpPage() {
   const router = useRouter()
   const { t } = useTranslations('auth.signup')
   const { t: tErrors } = useTranslations('errors')
+  const { ref: captchaRef, token: captchaToken, setToken: setCaptchaToken, reset: resetCaptcha } = useCaptcha()
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
     setError: setFormError,
-    watch,
+    setValue,
   } = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
     defaultValues: {
@@ -37,7 +39,6 @@ export default function SignUpPage() {
 
   const [message, setMessage] = useState('')
   const [schools, setSchools] = useState<School[]>([])
-  const watchedRole = watch('role')
 
   useEffect(() => {
     const loadSchools = async () => {
@@ -47,13 +48,21 @@ export default function SignUpPage() {
         .select('*')
         .eq('active', true)
         .order('name')
-      if (data) setSchools(data as School[])
+      if (data) {
+        setSchools(data as School[])
+        // Bridge currently serves a single school (Lincoln): pre-select it
+        if (data.length === 1) setValue('schoolId', data[0].id)
+      }
     }
     loadSchools()
-  }, [])
+  }, [setValue])
 
   const onSubmit = async (data: SignupInput) => {
     setMessage('')
+    if (captchaEnabled && !captchaToken) {
+      setFormError('root', { message: tErrors('captchaRequired') })
+      return
+    }
 
     try {
       const supabase = createClientSupabase()
@@ -64,9 +73,11 @@ export default function SignUpPage() {
           data: {
             full_name: data.fullName,
             role: data.role,
-          }
+          },
+          captchaToken: captchaToken ?? undefined,
         }
       })
+      resetCaptcha()
 
       if (error) {
         setFormError('root', { message: error.message })
@@ -74,7 +85,7 @@ export default function SignUpPage() {
       }
 
       if (authData?.user) {
-        const schoolId = data.schoolId || null
+        const schoolId = data.schoolId
 
         // Insert user data into our users table
         const { error: userError } = await supabase
@@ -98,8 +109,8 @@ export default function SignUpPage() {
           fullName: data.fullName,
         })
 
-        // Create school membership if a school was selected
-        if (schoolId) {
+        // Every user belongs to a school
+        {
           await supabase
             .from('school_memberships')
             .insert({
@@ -214,8 +225,8 @@ export default function SignUpPage() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   disabled={isSubmitting}
                 >
-                  <option value="">
-                    {watchedRole === 'employer' ? t('schoolOptionalGlobal') : t('selectSchool')}
+                  <option value="" disabled>
+                    {t('selectSchool')}
                   </option>
                   {schools.map(school => (
                     <option key={school.id} value={school.id}>{school.name}</option>
@@ -226,6 +237,7 @@ export default function SignUpPage() {
                 )}
               </div>
             )}
+            <Captcha ref={captchaRef} onToken={setCaptchaToken} />
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? t('submitting') : t('submit')}
             </Button>

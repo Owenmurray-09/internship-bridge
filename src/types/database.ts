@@ -60,7 +60,6 @@ export interface CompanyProfile {
   logo_url?: string
   description?: string
   location?: string
-  verified: boolean
   is_global: boolean
   created_at: string
   updated_at: string
@@ -99,6 +98,7 @@ export interface Application {
   status: ApplicationStatus
   applied_at: string
   reviewed_at?: string
+  completed_at?: string
   notes?: string
   created_at: string
   updated_at: string
