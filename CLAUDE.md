@@ -16,7 +16,7 @@ All on Lincoln School. Emails to the `+` addresses land in the owner's Gmail inb
 - **Student**: `owen.murray.music+student1@googlemail.com` / password in `TEST_ACCOUNT_PASSWORD` (`.env.local`) (Sofía Ramírez)
 - **Student**: `owen.murray.music+student2@googlemail.com` / password in `TEST_ACCOUNT_PASSWORD` (`.env.local`) (Daniel Mora)
 - **Student (legacy)**: `student@example.com` / `1234Test!`
-- Local captcha uses hCaptcha's test site key; tick "I am human" before signing in.
+- Captcha is enforced by Supabase (real hCaptcha key, also locally), so automated browsers get a picture challenge; test logins by hand.
 
 ## Chrome DevTools MCP
 This project uses the `chrome-devtools-mcp` for browser-based testing (smoke tests, regression tests).
